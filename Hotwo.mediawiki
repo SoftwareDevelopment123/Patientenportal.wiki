@@ -1,0 +1,352 @@
+Dieses Howto beschreibt die wesentlichen Schritte, die nötig sind, um eine Datenbank-Verbindung aufzubauen, die Webservices zu publishen, sowie Unit-Test auszuführen. 
+Den aktuellen Stand des Projektes finden Sie auf
+[https://github.com/SoftwareDevelopment123/Patientenportal.git Github]. 
+
+=Voraussetzungen=
+Vorausgesetzt wird eine IDE wie zB. Eclipse, sowie das Software-Paket XAMPP. 
+Alle benötigten Datenbanktreiber, etc. werden automatisch mit Hilfe der Maven-Dependencies bereitgestellt.
+
+=Einrichten der Datenbank-Verbindung=
+Über XAMPP wird zunächst der Webserver Apache sowie das Datenbanksystem MySQL gestartet. Anschließend wird die phpMyAdmin durch einen Klick auf die “Admin” Schaltfläche in der MySQL-Zeile des XAMPP-Control-Panels aufgerufen. In phpMyAdmin wird nun eine neue Datenbank mit dem Namen “patientenportal” angelegt. Für den Usernamen und das Passwort werden die Defaultwerte verwendet ("root" + ""). Die Generierung der Tabellen übernimmt Hibernate. Hierfür muss jedoch die Hibernate-Konfigurationsdatei im Source-Ordner beim erstmaligen Anlegen angepasst werden: Indem Sie die Zeile <pre> <property name="hbm2ddl.auto">create</property> </pre> einmalig wieder einkommentieren generiert Hibernate automatisch die Tabellen.
+
+Alternativ können Sie die Tabellen auch über die folgenden SQL-Befehle erstellen: 
+<pre>
+SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
+SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
+SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='TRADITIONAL,ALLOW_INVALID_DATES';
+
+-- -----------------------------------------------------
+-- Schema patientenportal
+-- -----------------------------------------------------
+
+-- -----------------------------------------------------
+-- Schema patientenportal
+-- -----------------------------------------------------
+CREATE SCHEMA IF NOT EXISTS `patientenportal` DEFAULT CHARACTER SET latin1 ;
+USE `patientenportal` ;
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`address`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`address` (
+  `ADDRESS_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `CITY` VARCHAR(60) NULL DEFAULT NULL,
+  `NUMBER` VARCHAR(6) NULL DEFAULT NULL,
+  `POSTALCODE` VARCHAR(8) NULL DEFAULT NULL,
+  `STREET` VARCHAR(60) NULL DEFAULT NULL,
+  PRIMARY KEY (`ADDRESS_ID`))
+ENGINE = MyISAM
+AUTO_INCREMENT = 92
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`case`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`case` (
+  `CASE_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `DESCRIPTION` VARCHAR(200) NULL DEFAULT NULL,
+  `STATUS` BIT(1) NULL DEFAULT NULL,
+  `TITLE` VARCHAR(45) NOT NULL,
+  `patient_fk` INT(11) NULL DEFAULT NULL,
+  PRIMARY KEY (`CASE_ID`),
+  INDEX `FKhbsvjunxwkw965b6ix9hcdbip` (`patient_fk` ASC))
+ENGINE = MyISAM
+AUTO_INCREMENT = 43
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`case_doctor`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`case_doctor` (
+  `cases_CASE_ID` INT(11) NOT NULL,
+  `doctors_DOCTOR_ID` INT(11) NOT NULL,
+  INDEX `FKg32jk3xl2be2m4hnw05i1ivyq` (`doctors_DOCTOR_ID` ASC),
+  INDEX `FKbynvgunoatiu8p906xtmrcp9i` (`cases_CASE_ID` ASC))
+ENGINE = MyISAM
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`contact`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`contact` (
+  `CONTACT_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `EMAIL` VARCHAR(60) NULL DEFAULT NULL,
+  `MOBILE` VARCHAR(15) NULL DEFAULT NULL,
+  `PHONE` VARCHAR(15) NULL DEFAULT NULL,
+  PRIMARY KEY (`CONTACT_ID`))
+ENGINE = MyISAM
+AUTO_INCREMENT = 92
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`doctor`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`doctor` (
+  `DOCTOR_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `SPECIALIZATION` VARCHAR(45) NULL DEFAULT NULL,
+  `office_fk` INT(11) NULL DEFAULT NULL,
+  PRIMARY KEY (`DOCTOR_ID`),
+  INDEX `FKak07lqvaj3pieg58ks1dq3ba4` (`office_fk` ASC))
+ENGINE = MyISAM
+AUTO_INCREMENT = 22
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`idoc_case`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`idoc_case` (
+  `idoc_INSTRUCTION_ID` INT(11) NOT NULL,
+  `pcase_CASE_ID` INT(11) NOT NULL,
+  INDEX `FKn0j8s791i0luc19vhjhk0ghyb` (`pcase_CASE_ID` ASC),
+  INDEX `FK4gphg0w3q9rouh09vmv360nv5` (`idoc_INSTRUCTION_ID` ASC))
+ENGINE = MyISAM
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`instructiondoc`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`instructiondoc` (
+  `INSTRUCTION_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `DESCRIPTION` VARCHAR(200) NULL DEFAULT NULL,
+  `FILE_TYPE` VARCHAR(10) NULL DEFAULT NULL,
+  `INSTRUCTION_TYPE` VARCHAR(40) NULL DEFAULT NULL,
+  `TITLE` VARCHAR(30) NULL DEFAULT NULL,
+  PRIMARY KEY (`INSTRUCTION_ID`))
+ENGINE = MyISAM
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`insurance`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`insurance` (
+  `INSURANCE_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `INSURANCENR` INT(11) NULL DEFAULT NULL,
+  `NAME` VARCHAR(30) NULL DEFAULT NULL,
+  PRIMARY KEY (`INSURANCE_ID`))
+ENGINE = MyISAM
+AUTO_INCREMENT = 8
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`medicaldoc`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`medicaldoc` (
+  `MDOC_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `fileType` VARCHAR(255) NULL DEFAULT NULL,
+  `mDocDescription` VARCHAR(255) NULL DEFAULT NULL,
+  `mDocTitle` VARCHAR(255) NULL DEFAULT NULL,
+  `doctor_fk` INT(11) NULL DEFAULT NULL,
+  `patient_fk` INT(11) NULL DEFAULT NULL,
+  `case_fk` INT(11) NULL DEFAULT NULL,
+  PRIMARY KEY (`MDOC_ID`),
+  INDEX `FKt2f5dtpkuht9h5dgcq2suh9l1` (`doctor_fk` ASC),
+  INDEX `FK4c2o5ouquq4jxtvrltw994mu1` (`patient_fk` ASC),
+  INDEX `FKqwobu0ew5a2tmnc5qws5x8w4e` (`case_fk` ASC))
+ENGINE = MyISAM
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`medication`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`medication` (
+  `MEDICATION_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `DOSAGE` VARCHAR(20) NULL DEFAULT NULL,
+  `NAME` VARCHAR(60) NULL DEFAULT NULL,
+  `medicine_fk` INT(11) NULL DEFAULT NULL,
+  `case_fk` INT(11) NOT NULL,
+  `doctor_fk` INT(11) NOT NULL,
+  PRIMARY KEY (`MEDICATION_ID`),
+  INDEX `FKmc2asxwnfnbjeiyif4mmi1s0y` (`medicine_fk` ASC),
+  INDEX `FKd9nbecxbwdghhrpeip2ixglso` (`case_fk` ASC),
+  INDEX `FKjemjt3odsmf7bt2ig11or2ln9` (`doctor_fk` ASC))
+ENGINE = MyISAM
+AUTO_INCREMENT = 109
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`medicine`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`medicine` (
+  `MEDICINE_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `ACTIVEINGREDIENT` VARCHAR(90) NULL DEFAULT NULL,
+  `DRUGMAKER` VARCHAR(45) NOT NULL,
+  `NAME` VARCHAR(60) NOT NULL,
+  PRIMARY KEY (`MEDICINE_ID`))
+ENGINE = MyISAM
+AUTO_INCREMENT = 23
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`office`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`office` (
+  `OFFICE_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `OFFICENAME` VARCHAR(40) NULL DEFAULT NULL,
+  `address_ADDRESS_ID` INT(11) NULL DEFAULT NULL,
+  `contact_CONTACT_ID` INT(11) NULL DEFAULT NULL,
+  PRIMARY KEY (`OFFICE_ID`),
+  INDEX `FKrpkmlg1n6s2yyd61w3jp3i3j2` (`address_ADDRESS_ID` ASC),
+  INDEX `FKh16dy98ktq00gm6qmaskjhs71` (`contact_CONTACT_ID` ASC))
+ENGINE = MyISAM
+AUTO_INCREMENT = 8
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`patient`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`patient` (
+  `PATIENT_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `BLOODTYPE` VARCHAR(3) NULL DEFAULT NULL,
+  `insurance_fk` INT(11) NULL DEFAULT NULL,
+  PRIMARY KEY (`PATIENT_ID`),
+  INDEX `FKtpi8hyio9xvhn3f8dyoasdw1i` (`insurance_fk` ASC))
+ENGINE = MyISAM
+AUTO_INCREMENT = 43
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`patient_relative`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`patient_relative` (
+  `patients_PATIENT_ID` INT(11) NOT NULL,
+  `relatives_RELATIVE_ID` INT(11) NOT NULL,
+  INDEX `FKmfr1mow7u5r627qcu2b73anir` (`relatives_RELATIVE_ID` ASC),
+  INDEX `FKoeungs2009xy9h6hmucsqy132` (`patients_PATIENT_ID` ASC))
+ENGINE = MyISAM
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`relative`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`relative` (
+  `RELATIVE_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  PRIMARY KEY (`RELATIVE_ID`))
+ENGINE = MyISAM
+AUTO_INCREMENT = 22
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`rights`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`rights` (
+  `RIGHT_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `RRIGHT` BIT(1) NULL DEFAULT NULL,
+  `WRIGHT` BIT(1) NULL DEFAULT NULL,
+  `doctor_DOCTOR_ID` INT(11) NULL DEFAULT NULL,
+  `pcase_CASE_ID` INT(11) NULL DEFAULT NULL,
+  `relative_RELATIVE_ID` INT(11) NULL DEFAULT NULL,
+  PRIMARY KEY (`RIGHT_ID`),
+  INDEX `FKtlm6bf0odkstrigme5b1oxrfm` (`doctor_DOCTOR_ID` ASC),
+  INDEX `FK5w3uhwjgyimxr552jog4qv26q` (`pcase_CASE_ID` ASC),
+  INDEX `FKd15anyb6hqetfi3eantj9e09e` (`relative_RELATIVE_ID` ASC))
+ENGINE = MyISAM
+AUTO_INCREMENT = 43
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`user`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`user` (
+  `USER_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `BIRTHDATE` DATE NULL DEFAULT NULL,
+  `EMAIL` VARCHAR(60) NULL DEFAULT NULL,
+  `FIRSTNAME` VARCHAR(45) NULL DEFAULT NULL,
+  `GENDER` VARCHAR(10) NULL DEFAULT NULL,
+  `LASTNAME` VARCHAR(45) NULL DEFAULT NULL,
+  `PASSWORD` VARCHAR(45) NOT NULL,
+  `USERNAME` VARCHAR(45) NOT NULL,
+  `address_ADDRESS_ID` INT(11) NULL DEFAULT NULL,
+  `contact_CONTACT_ID` INT(11) NULL DEFAULT NULL,
+  `doctor_DOCTOR_ID` INT(11) NULL DEFAULT NULL,
+  `patient_PATIENT_ID` INT(11) NULL DEFAULT NULL,
+  `relative_RELATIVE_ID` INT(11) NULL DEFAULT NULL,
+  PRIMARY KEY (`USER_ID`),
+  UNIQUE INDEX `UK_4xc5q2uhghtb4qrbyheoohvs` (`USERNAME` ASC),
+  INDEX `FKgsh5kdcu44ysjlgru6hhs5pyc` (`address_ADDRESS_ID` ASC),
+  INDEX `FKkfp732dbi6fearv4113g3j50q` (`contact_CONTACT_ID` ASC),
+  INDEX `FK4sujkx6vju1byno1wyh6qkshs` (`doctor_DOCTOR_ID` ASC),
+  INDEX `FKofkxeji1uxq4aadgusuhi4eef` (`patient_PATIENT_ID` ASC),
+  INDEX `FKs16mnx11j7ri0ocnbi9jpvcja` (`relative_RELATIVE_ID` ASC))
+ENGINE = MyISAM
+AUTO_INCREMENT = 13
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`vitaldata`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`vitaldata` (
+  `VITALDATA_ID` INT(11) NOT NULL AUTO_INCREMENT,
+  `TIMESTAMP` DATETIME NULL DEFAULT NULL,
+  `VALUE` DOUBLE NULL DEFAULT NULL,
+  `TYPE` VARCHAR(255) NULL DEFAULT NULL,
+  `case_fk` INT(11) NULL DEFAULT NULL,
+  PRIMARY KEY (`VITALDATA_ID`),
+  INDEX `FK6e3s71yrqqiqj1kg9mcod3rbm` (`case_fk` ASC))
+ENGINE = MyISAM
+AUTO_INCREMENT = 109
+DEFAULT CHARACTER SET = latin1;
+
+
+-- -----------------------------------------------------
+-- Table `patientenportal`.`websession`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `patientenportal`.`websession` (
+  `webSessionID` INT(11) NOT NULL,
+  `ActiveRole` VARCHAR(255) NULL DEFAULT NULL,
+  `token` VARCHAR(255) NULL DEFAULT NULL,
+  `validtill` DATETIME NULL DEFAULT NULL,
+  PRIMARY KEY (`webSessionID`))
+ENGINE = MyISAM
+DEFAULT CHARACTER SET = latin1;
+
+
+SET SQL_MODE=@OLD_SQL_MODE;
+SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
+SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
+</pre>
+
+=Publishen der Webservices=
+Zur Nutzung der Webservices, müssen diese erst gepublisht werden. Hierfür starten Sie den WSPublisher im Package "de.patientenportal.services". Nach erfolgreichem Publishen sollte die Console die ausgeführten Webservices wie folgt anzeigen:
+<pre>
+Starting Web-Services ...
+Web-Services running on http://localhost:8080
+ Registration-WebService : 			/registration?wsdl
+ Account-WebService : 				/account?wsdl
+ Authentication-WebService : 			/authentication?wsdl
+ Patient-WebService : 				/patient?wsdl
+ Doctor-WebService : 				/doctor?wsdl
+ Relative-WebService : 				/relative?wsdl
+ Office-WebService : 				/office?wsdl
+ Address-WebService : 				/address?wsdl
+ Contact-WebService : 				/contact?wsdl
+ Case-WebService : 				/case?wsdl
+ Rights-WebService : 				/rights?wsdl
+ Access-WebService : 				/access?wsdl
+ Medicine-WebService : 				/medicine?wsdl
+ Medication-WebService : 			/medication?wsdl
+ VitalData-WebService : 			/vitaldata?wsdl
+... Web-Services started successfully!
+</pre>
+
+=Ausführen von Unit-Tests=
+Die einzelnen Unit-Tests finden Sie im "test"-Ordner in den entsprechenden Paketen. Sie können die Test einzeln aufrufen oder über die Test-Suiten alle auf einmal ausführen. '''Hierbei ist jedoch darauf zu achten, dass die Ausführung der Tests für die Webservices das einmalige Ausführen des Tests "DB-Creator" erfordert,''' da die anderen Tests teilweise auf die mit dem "DB-Creator" erstellten Datenbankeinträge zugreifen. 
+
+=Down- und Upload von Dokumenten=
+Wie der Down- bzw. Up-Load von Dokumenten funktioniert, ist in diesem [https://www.youtube.com/watch?v=KFrmDqsAQvs Videotutorial] dokumentiert.
