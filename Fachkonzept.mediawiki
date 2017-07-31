@@ -1,0 +1,215 @@
+Das Fachkonzept enthält alle relevanten Anforderungen und notwendigen Informationen zur Entwicklung des geforderten Systems. Hierbei werden funktionale und nicht-funktionale Anforderungen berücksichtigt.
+
+= Funktionale Anforderungen=
+In diesem Abschnitt werden die funktionalen Anforderungen an das zu entwickelnde Patientenportal beschrieben. Um den Umfang jedoch überschaubar zu halten, geht dieser Abschnitt nicht auf alle Anwendungsfälle im Detail ein. Vielmehr soll an dieser Stelle ein umfassender Überblick gegeben werden.
+Dieser Abschnitt enthält die Anwendungsfall-Diagramme, die die Kernanwendungsfälle aufzählen, gruppieren und strukturieren. Diese Diagramme werden in diesem Abschnitt beschrieben und stellen den Minimalumfang des zu realisierenden Backends dar. Im Kapitel Anwendungsfallbeschreibung existiert zu jedem der hier aufgeführten Anwendungsfälle eine Einzelbeschreibung, die detailliert beschreibt, wofür dieser Anwendungsfall benötigt wird, welche Vor- und Nachbedingungen zu gewährleisten sind und wie Abläufe dieses Anwendungsfalls aussehen.
+
+== Übersichtsdiagramme der Anwendungsfälle ==
+[[Datei:Usecase Übersicht.png]]
+
+== Datenmodell==
+
+=Nicht-Funktionale Anforderungen=
+
+=Anwendungsfallbeschreibungen=
+
+==Anwendungsfall: Behandlungsfall verwalten ==
+{| class="wikitable"
+| align="center" style="background:#f0f0f0;"|'''Use Case'''
+| align="center" style="background:#f0f0f0;"|'''Behandlungsfall verwalten'''
+|-
+| Kurzbeschreibung||Hier kann ein Behandlungsfall genau eingesehen werden/ geschrieben werden.
+|-
+| Auslöser||Der Patient möchte einen Behandlungsfall hochladen, einsehen oder ändern.
+|-
+| Vorbedingung||Der Patient legt eine Patientenakte an und klickt auf Behandlungsfall hinzufügen und ist registriert als Nutzer sowie als Patient.
+|-
+| Nachbedingung||Die gewollten Änderungen o.ä. sind vorgenommen worden.
+|-
+| Essentielle Schritte||Einloggen, Behandlungfall hinzufügen, oder andere CRUD Funktionen abrufen.
+|-
+| Besonderheiten||Chronologische Reihenfolge sollte bei Eingabe beachtet werden. So könnten Änderungen mit Timestamp gemappt werden um den Verlauf des falls besser nachvollziehen zu können und eine Historie abgebildet zu bekommen.
+|-
+| Annahmen||Jedem Behandlungsfall muss ein Krankheitsbild zugeordnet werden.
+|-
+| Abgrenzung||Behandlungsfall ist ein Teil der Patientenakte und die zentrale Klasse über die die meisten Zuordnungen laufen
+|-
+| Fehlerfälle||keine Krankheit wird angegeben sondern nur Symptome, da keine Diagnose(so müsste man Symptome als nullable false markieren, was ist wieder mit Präventionsmaßnahmen)
+|-
+|}
+
+==Anwendungsfall: Patientenakte verwalten==
+{| class="wikitable"
+| align="center" style="background:#f0f0f0;"|'''Use Case'''
+| align="center" style="background:#f0f0f0;"|'''Patientenakte verwalten'''
+|-
+| Kurzbeschreibung||Gesamtheit der einzelnen Optionen. Es können Behandlungsfälle im Zeitraster betrachtet werden, es können hochgeladene Dokumente eingesehen werden. Auch Stammdaten können hier geändert werden
+|-
+| Auslöser||Jemand möchte sich die Patientenakte oder Teile davon ansehen
+|-
+| Vorbedingung||Der User ist registriert und besitzt die nötigen Rechte für die Operationen welche er durchführen will.
+|-
+| Nachbedingung||Die Patientenakte mit den Behandlungsfällen und sonstigen Informationen steht zur Verfügung. Änderungen wurden gegebenenfalls vorgenommen.
+|-
+| Essentielle Schritte||Anmeldung, Auswählen des Users der eingesehen werden soll und klick auf Patientenakte einsehen/verwalten. Wenn die nötigen Rechte vorhanden sind kann dieser eingesehen werden.( In diesem Prototyp kann jeder jeden sehen jedoch nicht die Cases, die Patienten können sich jedoch untereinandern finden)
+|-
+| Besonderheiten||Die zeitliche Ordnung der Cases muss in der Akte dargestellt werden sowie die Rechte der Angehörigen und der Ärzte müssen eingesehen werden können.
+|-
+| Annahmen||Patient kann die Akte anlegen, User, welche die Akte einsehen wollen kennen den Namen oder den Usernamen o.ä..
+|-
+| Abgrenzung||Patientenakte umfasst mehr als nur die Behandlungsfälle 
+|-
+| Fehlerfälle||
+|- 
+|}
+
+==Anwendungsfall: Rechte verwalten==
+{| class="wikitable"
+| align="center" style="background:#f0f0f0;"|'''Use Case'''
+| align="center" style="background:#f0f0f0;"|'''Rechte verwalten'''
+|-
+| Kurzbeschreibung||Hier können Rechte vergeben werden oder eingesehen werden vom Patienten.
+|-
+| Auslöser||Der Patient möchte die Rechte der Angehörigen oder der Ärzte ändern einsehen oder löschen(CRUD).
+|-
+| Vorbedingung||Der Nutzer ist als der betreffende Patient angemeldet.
+|-
+| Nachbedingung||Die Rechte werden dementsprechend geändert
+|-
+| Essentielle Schritte||"Klick auf rechte verwalten Matrix mit Optionen eine Achse mit verschiedenen Rechten und andere für bestimmte Behandlungsfälle"
+|-
+| Besonderheiten||In Beta Version sollte eine einfache Rechtsvollmacht getätigt werden können für Vormünder, welche z.B. Blinde oder querschnittsgelähmte Personen betreuen. Arzt der Fall anlegt bekommt direkt Rechte für diesen Fall.
+|-
+| Annahmen||Der Patient ist in der Lage Rechte zu vergeben, Auflistung aller Personen mit Lese- und Schreibrechten."
+|-
+| Abgrenzung||Die Lese- und Schreibrechte für die Fälle dürfen sich nicht mit den Rechten für die einzelnen Funktionen überschneiden.
+|-
+| Fehlerfälle||Was wenn Ärzte Dokumente hochladen und Ihnen dann die Rechte entzogen werden?
+|- 
+|}
+==Anwendungsfall: Vitaldaten verwalten==
+
+{| class="wikitable"
+| align="center" style="background:#f0f0f0;"|'''Use Case'''
+| align="center" style="background:#f0f0f0;"|'''Vitaldaten verwalten'''
+|-
+| Kurzbeschreibung||Der Patient kann für seinen Krankheitsfall spezifische Vitaldaten hochladen.
+|-
+| Auslöser||Der Benutzer möchte Vitaldaten (Blutdruck, Herzfrequenz, Blutzucker) dokumentieren.
+|-
+| Vorbedingung||Der Benutzer muss eingeloggt sein. Es muss mindestens ein Behandlungsfall vorliegen.
+|-
+| Nachbedingung||Die Vitaldaten müssen gespeichert vorliegen, mit einem Timestamp und einer Zuordnung zu einem Behandlungsfall
+|-
+| Essentielle Schritte||Aufruf der Vitaldatenerfassung, Erfassung der Vitaldaten und des Erfassungszeitpunktes, Speichern der Vitaldaten, Visualisierung.
+|-
+| Besonderheiten||Sonderfälle berücksichtigen(Sportler niedriger Ruhepuls), Was tun bei Vitaldaten die für mehrere Behandlungsfälle interessant sind?
+|-
+| Annahmen||Die Vitaldaten werden zu einem Behandlungsfall zugeordnet.
+|-
+| Abgrenzung||
+|-
+| Fehlerfälle||Was tun bei Falscheingabe? Wenn Wert außerhalb der physikalischen Möglichkeiten ist? Was tun wenn womöglich Notsituation?
+|-
+|}
+
+==Anwendungsfall: Medikationscockpit==
+{| class="wikitable"
+| align="center" style="background:#f0f0f0;"|'''Use Case'''
+| align="center" style="background:#f0f0f0;"|'''Medikationscockpit'''
+|-
+| Kurzbeschreibung||Im Medikationscockpit soll der Patient und andere Berechtigte Personen Einsicht über die derzeitige und vorherige Medikation bekommen
+|-
+| Auslöser||jemand will sehen/ändern welche Medikamente bzw. welche Übungen der Patient zur Zeit zu sich nimmt/ausführt
+|-
+| Vorbedingung||Der Patient muss eingeloggt sein um das Medikationscockpit zu nutzen. (Andere könnten Änderungen vornehmen hier müssten dann noch Rechte definiert werden)
+|-
+| Nachbedingung||Es wird aufgelistet welche Medikamente wann verschrieben wurden, und welchem Behandlungsfall diese zugeordnet wurden. Es stehen je nach Recht Verwaltungsoptionen zur Verfügung.
+|-
+| Essentielle Schritte||Klick auf Medikationscockpit, Übersicht über Behandlungsfälle mit Titel und Button neue Medikamente hinzufügen.
+|-
+| Besonderheiten||Wichtig sind für die Medikation Eigenschaften wie Dosierung, Dauer der Einnahme und Verschreibung durch. Hierdurch können Fragen im Notfall schneller geklärt werden.
+|-
+| Annahmen||Jeder Medikation ist ein Medikament zugeordnet.
+|-
+| Abgrenzung||Es wird zwischen Medication und Medicine unterschieden, wobei Medicine Eigenschaften wie Hersteller(drugmaker) Wirkstoff(activeIngredient) hat.
+|-
+| Fehlerfälle||Nötige Rechte sind nicht vorhanden. Medikation wird ohne Zuordnung zu einem Fall hochgeladen."
+|-
+|}
+
+==Anwendungsfall: Medikationsanweisung /Schulung==
+{| class="wikitable"
+| align="center" style="background:#f0f0f0;"|'''Use Case'''
+| align="center" style="background:#f0f0f0;"|'''Medikationsanweisung / Schulung'''
+|-
+| Kurzbeschreibung||Anweisung zur Medikationseinnahme oder zu speziellen Übungen für den Patienten vom Arzt
+|-
+| Auslöser||Der Arzt will bestimmte Dokumente hochladen
+|-
+| Vorbedingung||Der Arzt muss eingeloggt sein, als Arzt und nicht als Patient
+|-
+| Nachbedingung||Die Unterlagen sind hochgeladen und können von allen Usern mit Leserechten eingesehen werden
+|-
+| Essentielle Schritte||Klick auf den behandelten Patienten, Klick auf Dokumente für Behandlung, Klick hochladen von neuen Dokumenten
+|-
+| Besonderheiten||Rechte vom Patienten?Wer darf Löschen? Wer darf einsehen?Soll Löschvorgang endgültig sein? 
+|-
+| Annahmen||Die Ärzte laden Dokumente bestimmter Größe hoch. Die Dateiformate dürfen nur allgemeine sein damit sie von der Software angezeigt werden können
+|-
+| Abgrenzung||Die Dokumente müssen eindeutig einem Behandlungsfall zugeordnet werden.
+|-
+| Fehlerfälle||Dokument existiert bereits, keine Rechte für diesen Fall, Dokument kann aufgrund des Dateiformats nicht angezeigt werden.
+|-
+|}
+==Anwendungsfall: Medizinische Dokumente verwalten==
+
+{| class="wikitable"
+| align="center" style="background:#f0f0f0;"|'''Use Case'''
+| align="center" style="background:#f0f0f0;"|'''Medizinische Dokumente verwalten'''
+|-
+| Kurzbeschreibung||Es werden medizinische Dokumente verwaltet(CRUD).
+|-
+| Auslöser||Der Patient oder eine berechtigte Person kann Dokumente hochladen oder herunterladen sowie löschen
+|-
+| Vorbedingung||Die Person ist eingeloggt und hat die nötigen Schreib- oder Leserechte.
+|-
+| Nachbedingung||Die Dokumente wurden entsprechend der Anweisung verändert.
+|-
+| Essentielle Schritte||klick auf Dokumente verwalten Buttons, wähle Datei aus und klicke auf weiter
+|-
+| Besonderheiten||"Die Dokumente können nachträglich den Behandlungsfällen zugeordnet werden. Keine definierten Klassen sondern Speicherung von zB. PDF Datei, man beachte dabei Dateiformate und Dateigröße. Hochladen muss losgelöst vom Behandlungsfall passieren können."
+|-
+| Annahmen||Eindeutige Zuordnenbarkeit ob Medikationsunterlagen oder Dokumente
+|-
+| Abgrenzung||zu Medikationsanweisung
+|-
+| Fehlerfälle||Dokumente haben falsches Format. 
+|-
+|}
+
+==Anwendungsfall: Lexikon und allgemeine Informationen verwalten==
+
+{| class="wikitable"
+| align="center" style="background:#f0f0f0;"|'''Use Case'''
+| align="center" style="background:#f0f0f0;"|'''Lexikon und allgemeine Informationen verwalten'''
+|-
+| Kurzbeschreibung||Krankheitsfallspezifische Schulungsunterlagen sowie Zusatzinformationen für Fachtermini werden aufgerufen. 
+|-
+| Auslöser||"Der Nutzer möchte beispielsweise eine Anleitung zur Blutdruckmessung lesen oder einen Fachbegriff nachschlagen. 
+|-
+| Vorbedingung||Der Nutzer muss eingeloggt sein und wissen wie der Begriff geschrieben wird.
+|-
+| Nachbedingung||Die gewünschte Anleitung bzw. der gesuchte Fachbegriff wird dem Nutzer angezeigt.
+|-
+| Essentielle Schritte||Aufruf der Schulungsunterlagen/Lexikon für Fachtermini, öffnen der Suche für Fachtermini, Auswahl der Schulungsunterlage/ Suche des Fachbegriffs, Anzeige der Auswahl/ des Ergebnisses.
+|-
+| Besonderheiten||"Alle Nutzer dürfen dieses Lexikon nutzen.
+|-
+| Annahmen||"Kein Nutzer kann etwas hochladen. Nutzer weiß, was er suchen muss. Nutzer versteht die Beschreibung. "
+|-
+| Abgrenzung||Abgegrenzt werden muss dies von der Medikationsanweisung/ Schulung  da diese Patientenspezifisch sind
+|-
+| Fehlerfälle||Keine Schulungsunterlagen zu ausgewähltem Behandlungsfall, kein Eintrag für gesuchten Fachbegriff.
+|-
+|}
